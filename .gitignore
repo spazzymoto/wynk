@@ -1,0 +1,16 @@
+node_modules
+dist
+.DS_Store
+*.log
+auto-imports.d.ts
+components.d.ts
+types.d.ts
+
+# PocketBase / PocketHost local binary & runtime data
+pocketbase/
+pb_data/
+pb_cache/
+pb_public/
+.pocketbase/*
+!.pocketbase/remotes.json
+

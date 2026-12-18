@@ -1,0 +1,36 @@
+{
+  "name": "wynk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "dev:pb": "node scripts/run-pb.mjs",
+    "pb:setup": "node scripts/setup-pb.mjs",
+    "sim": "node scripts/simulate.mjs",
+    "typecheck": "vue-tsc --noEmit",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^3.1.0",
+    "chart.js": "^4.4.9",
+    "lucide-vue-next": "^0.511.0",
+    "pocketbase": "^0.26.0",
+    "sortablejs": "^1.15.6",
+    "tailwindcss": "^4.1.0",
+    "vue": "^3.5.13",
+    "vue-chartjs": "^5.3.2",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.40",
+    "@types/node": "^22.15.0",
+    "@types/sortablejs": "^1.15.8",
+    "@vitejs/plugin-vue": "^5.2.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vue-tsc": "^2.2.10"
+  }
+}

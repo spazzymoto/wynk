@@ -1,0 +1,59 @@
+name: Deploy to PocketHost
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: pockethost-deploy
+  cancel-in-progress: false
+
+env:
+  POCKETHOST_VERSION: 5.0.0-alpha.13
+  POCKETHOST_URL: https://wynk.pockethost.io
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & build frontend into pb_public
+        run: |
+          npm run typecheck
+          npm run build
+
+      - name: Install PocketHost CLI
+        run: |
+          ARCHIVE="pockethost_${POCKETHOST_VERSION}_linux_amd64.zip"
+          curl -fsSL "https://github.com/pockethost/pockethost/releases/download/v${POCKETHOST_VERSION}/${ARCHIVE}" -o "/tmp/${ARCHIVE}"
+          unzip -o "/tmp/${ARCHIVE}" pockethost -d /usr/local/bin
+          chmod +x /usr/local/bin/pockethost
+          pockethost --version
+
+      - name: Verify POCKETHOST_TOKEN secret is configured
+        env:
+          POCKETHOST_TOKEN: ${{ secrets.POCKETHOST_TOKEN }}
+        run: |
+          if [ -z "$POCKETHOST_TOKEN" ]; then
+            echo "::error::Missing POCKETHOST_TOKEN repository secret. Add a PocketHost/PocketOne API token (with deploy scope) under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Deploy pb_hooks, pb_migrations, and pb_public to PocketHost
+        env:
+          P1_TOKEN: ${{ secrets.POCKETHOST_TOKEN }}
+        run: |
+          pockethost deploy "${POCKETHOST_URL}" --no-node-modules --exclude package.json --restart --force -v
